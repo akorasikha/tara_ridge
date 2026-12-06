@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | Tara Ridge</title>
+  <link rel="stylesheet" href="members.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="base-website.html"><img src="Screenshot 2026-07-23 180854.jpg" alt="Home" style="height: 90px; width: auto; display: block;" /></a>
+      <a href="about.html">About</a>
+      <a id="members-link" href="/members" style="display:none">Members</a>
+      <a id="login-link" href="login.html">Sign In</a>
+      <a id="signup-link" href="/signup">Sign Up</a>
+      <a id="logout-link" href="logout" style="display:none">Sign Out</a>
+      <a href="base-website.html#contact">Contact</a>
+      <span id="member-name" class="member-name" style="display:none"></span>
+    </nav>
+    <h1>Sign In to Tara Ridge</h1>
+    <p>Enter your credentials to view or manage members.</p>
+  </header>
+
+  <main>
+    <section>
+      <form class="member-form" action="/login" method="post">
+        <div id="error-message" class="error-message" hidden></div>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required />
+
+        <label for="password">Password</label>
+        <div class="password-field-row">
+          <input type="password" id="password" name="password" required />
+          <img id="toggle-password" src="ChatGPT Image Aug 10, 2026, 11_29_58 AM.png" alt="Show Password" title="Show Password" class="toggle-password-btn" />
+        </div>
+
+        <button type="submit">Sign In</button>
+      </form>
+      <p style="margin-top: 14px;">New to Tara Ridge? <a href="/signup">Create an account</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Tara Ridge Neighborhood</p>
+  </footer>
+  <script>
+    function getQueryParam(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    const errorMessage = getQueryParam('error');
+    if (errorMessage) {
+      const errorEl = document.getElementById('error-message');
+      errorEl.textContent = decodeURIComponent(errorMessage);
+      errorEl.hidden = false;
+    }
+
+    const savedEmail = getQueryParam('email');
+    if (savedEmail !== null) {
+      document.getElementById('email').value = decodeURIComponent(savedEmail);
+    }
+
+    document.getElementById('toggle-password').addEventListener('click', () => {
+      const passwordInput = document.getElementById('password');
+      const button = document.getElementById('toggle-password');
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      button.title = isHidden ? 'Hide Password' : 'Show Password';
+      button.alt = isHidden ? 'Hide Password' : 'Show Password';
+    });
+
+    fetch('/api/session')
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        document.getElementById('login-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('signup-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('members-link').style.display = data.logged_in ? 'inline' : 'none';
+        document.getElementById('logout-link').style.display = data.logged_in ? 'inline' : 'none';
+        const memberName = document.getElementById('member-name');
+        memberName.textContent = data.member_name || '';
+        memberName.style.display = data.logged_in && data.member_name ? 'inline' : 'none';
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

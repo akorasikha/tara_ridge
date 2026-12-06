@@ -1,0 +1,102 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  color: #223;
+  background: #f7f7f2;
+  line-height: 1.6;
+}
+
+header {
+  background: #ffffff;
+  color: #264d3b;
+  padding: 0px 0px 0px;
+  text-align: center;
+  margin: 0;
+  border-bottom: 1px solid #dce8de;
+}
+
+header h1,
+header h2,
+header p,
+header nav a {
+  color: #264d3b;
+}
+
+header h1,
+header h2,
+header p {
+  background: #e8f5e9;
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 8px;
+}
+
+nav {
+  background: #ffffff;
+  padding: 10px 16px;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid #e6eee7;
+}
+
+nav a {
+  color: #264d3b;
+  text-decoration: none;
+  margin: 0;
+  font-weight: bold;
+  padding: 8px 12px;
+  font-size: 1.8rem;
+  min-width: 200px;
+  text-align: center;
+}
+
+.member-name {
+  color: #264d3b;
+  font-weight: bold;
+  font-size: 1.8rem;
+  padding: 8px 12px;
+  min-width: 200px;
+  text-align: center;
+}
+
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 30px 20px;
+}
+
+section {
+  background: white;
+  padding: 20px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+  color: #2f6f4f;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: #eef7ee;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+footer {
+  background: #264d3b;
+  color: white;
+  text-align: center;
+  padding: 16px;
+  margin-top: 0;
+}

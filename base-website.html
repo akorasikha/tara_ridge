@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tara Ridge Neighborhood</title>
+  <link rel="stylesheet" href="base-website.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="base-website.html"><img src="Screenshot 2026-07-23 180854.jpg" alt="Home" style="height: 90px; width: auto; display: block;" /></a>
+      <a href="about.html">About</a>
+      <a id="members-link" href="/members" style="display:none">Members</a>
+      <a id="login-link" href="login.html">Sign In</a>
+      <a id="signup-link" href="/signup">Sign Up</a>
+      <a id="logout-link" href="logout" style="display:none">Sign Out</a>
+      <a href="#contact">Contact</a>
+      <span id="member-name" class="member-name" style="display:none"></span>
+    </nav>
+  </header>
+
+  <main>
+    <section id="about">
+      <h2>About Our Neighborhood</h2>
+      <p>Tara Ridge is a welcoming community known for its clean streets, beautiful parks, and strong neighborly spirit. Families, students, and professionals all enjoy the peaceful atmosphere here.</p>
+    </section>
+
+    <section id="features">
+      <h2>Why People Love Tara Ridge</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Safe Streets</h3>
+          <p>Well-lit roads and active community care make evening walks comfortable.</p>
+        </div>
+        <div class="card">
+          <h3>Green Spaces</h3>
+          <p>Enjoy parks, walking trails, and open areas for relaxation and play.</p>
+        </div>
+        <div class="card">
+          <h3>Community Events</h3>
+          <p>Neighborhood gatherings, markets, and festivals bring everyone together.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>Visit Us</h2>
+      <p>Come experience the warmth of Tara Ridge and meet your new neighbors.</p>
+      <p>Email: hello@tararidge.com</p>
+      <p>Phone: (555) 123-4567</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Tara Ridge Neighborhood</p>
+  </footer>
+  <script>
+    fetch('/api/session')
+      .then(response => response.json())
+      .then(data => {
+        document.getElementById('login-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('signup-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('members-link').style.display = data.logged_in ? 'inline' : 'none';
+        document.getElementById('logout-link').style.display = data.logged_in ? 'inline' : 'none';
+        const memberName = document.getElementById('member-name');
+        memberName.textContent = data.member_name || '';
+        memberName.style.display = data.logged_in && data.member_name ? 'inline' : 'none';
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

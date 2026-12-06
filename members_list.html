@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved Members | Tara Ridge</title>
+  <link rel="stylesheet" href="members.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="base-website.html"><img src="Screenshot 2026-07-23 180854.jpg" alt="Home" style="height: 90px; width: auto; display: block;" /></a>
+      <a href="about.html">About</a>
+      <a id="members-link" href="/members" style="display:none">Members</a>
+      <a id="login-link" href="login.html">Sign In</a>
+      <a id="signup-link" href="/signup">Sign Up</a>
+      <a id="logout-link" href="logout" style="display:none">Sign Out</a>
+      <a href="base-website.html#contact">Contact</a>
+      <span id="member-name" class="member-name" style="display:none"></span>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Saved Members</h2>
+      <p>These are the community members added through the form.</p>
+      <div class="member-controls">
+        <label for="sort-by">Sort by:</label>
+        <select id="sort-by">
+          <option value="name">Full Name</option>
+          <option value="house_number">House Number</option>
+          <option value="street_name">Street Name</option>
+          <option value="email">Email</option>
+          <option value="phone">Phone</option>
+        </select>
+
+        <label for="sort-order">Order:</label>
+        <select id="sort-order">
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+
+        <label for="search-house-number">House number:</label>
+        <input id="search-house-number" type="text" placeholder="Search house #" inputmode="numeric" />
+        <button type="button" id="search-button" class="page-button">Search</button>
+      </div>
+      <div id="member-list"></div>
+      <div class="pagination-controls" id="pagination-controls"></div>
+      <p><button id="add-another-member-btn" type="button" class="add-member-btn" onclick="window.location.href='add-member.html'">Add another member</button></p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Tara Ridge Neighborhood</p>
+  </footer>
+
+  <script>
+    let currentPage = 1;
+    let currentMembers = [];
+    const pageSize = 10;
+
+    async function loadMembers(isSuperAdmin = false) {
+      const sortBy = document.getElementById('sort-by').value;
+      const sortOrder = document.getElementById('sort-order').value;
+      const searchHouseNumber = document.getElementById('search-house-number').value.trim();
+      const response = await fetch(`/api/members?page=${currentPage}&page_size=${pageSize}&sort_by=${sortBy}&sort_order=${sortOrder}&search_house_number=${encodeURIComponent(searchHouseNumber)}`);
+      const data = await response.json();
+      currentMembers = data.members || [];
+      const list = document.getElementById('member-list');
+      const pagination = document.getElementById('pagination-controls');
+
+      if (!data.members || data.members.length === 0) {
+        list.innerHTML = '<p>No members found</p>';
+        pagination.innerHTML = '';
+        return;
+      }
+
+      const html = `
+        <table class="member-table">
+          <thead>
+            <tr>
+              <th>House Number</th>
+              <th>Street Name</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Phone Number</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.members.map(member => `
+              <tr id="member-row-${member.id}">
+                <td>${member.house_number}</td>
+                <td>${member.street_name}</td>
+                <td>${member.name}</td>
+                <td>${member.email || 'N/A'}</td>
+                <td>${member.phone || 'N/A'}</td>
+                <td>
+                  <button class="action-button edit-button" data-id="${member.id}">Edit</button>
+                  <button class="action-button delete-button" data-id="${member.id}">Delete</button>
+                  ${isSuperAdmin && member.user_id ? `<button class="action-button role-toggle-button" data-user-id="${member.user_id}" data-current-role="${member.user_role}">${member.user_role === 'admin' ? 'Downgrade to User' : 'Upgrade to Admin'}</button>` : ''}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+      list.innerHTML = html;
+
+      const totalPages = data.total_pages;
+      let pagesHtml = '';
+      for (let page = 1; page <= totalPages; page++) {
+        pagesHtml += `<button class="page-button${page === currentPage ? ' active' : ''}" data-page="${page}">${page}</button>`;
+      }
+      pagination.innerHTML = pagesHtml;
+
+      document.querySelectorAll('.page-button').forEach(button => {
+        button.addEventListener('click', () => {
+          currentPage = Number(button.dataset.page);
+          loadMembers();
+        });
+      });
+
+      document.querySelectorAll('.edit-button').forEach(button => {
+        button.addEventListener('click', () => startEditRow(Number(button.dataset.id)));
+      });
+      document.querySelectorAll('.delete-button').forEach(button => {
+        button.addEventListener('click', () => deleteMember(Number(button.dataset.id)));
+      });
+      bindRoleToggleHandlers();
+    }
+
+    async function deleteMember(memberId) {
+      if (!confirm('Are you sure you want to delete this member?')) {
+        return;
+      }
+      const response = await fetch(`/api/delete-member/${memberId}`, { method: 'DELETE' });
+      if (response.ok) {
+        loadMembers();
+      } else {
+        alert('Failed to delete member.');
+      }
+    }
+
+    function startEditRow(memberId) {
+      const member = currentMembers.find(m => m.id === memberId);
+      if (!member) {
+        return;
+      }
+      const row = document.getElementById(`member-row-${memberId}`);
+      row.innerHTML = `
+        <td><input class="edit-input edit-house_number" value="${member.house_number || ''}" /></td>
+        <td><input class="edit-input edit-street_name" value="${member.street_name || ''}" /></td>
+        <td><input class="edit-input edit-name" value="${member.name || ''}" /></td>
+        <td><input class="edit-input edit-email" value="${member.email || ''}" /></td>
+        <td><input class="edit-input edit-phone" value="${member.phone || ''}" /></td>
+        <td>
+          <button class="action-button save-button">Save</button>
+          <button class="action-button cancel-button">Cancel</button>
+        </td>
+      `;
+      row.querySelector('.save-button').addEventListener('click', () => saveMember(memberId));
+      row.querySelector('.cancel-button').addEventListener('click', () => loadMembers());
+    }
+
+    async function saveMember(memberId) {
+      const row = document.getElementById(`member-row-${memberId}`);
+      const payload = {
+        house_number: row.querySelector('.edit-house_number').value.trim(),
+        street_name: row.querySelector('.edit-street_name').value.trim(),
+        name: row.querySelector('.edit-name').value.trim(),
+        email: row.querySelector('.edit-email').value.trim(),
+        phone: row.querySelector('.edit-phone').value.trim(),
+      };
+      const response = await fetch(`/api/members/${memberId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (response.ok) {
+        loadMembers();
+      } else {
+        const text = await response.text();
+        alert(text || 'Failed to update member.');
+      }
+    }
+
+    document.getElementById('sort-by').addEventListener('change', () => {
+      currentPage = 1;
+      loadMembers();
+    });
+    document.getElementById('sort-order').addEventListener('change', () => {
+      currentPage = 1;
+      loadMembers();
+    });
+    document.getElementById('search-button').addEventListener('click', () => {
+      currentPage = 1;
+      loadMembers();
+    });
+    document.getElementById('search-house-number').addEventListener('keyup', event => {
+      if (event.key === 'Enter') {
+        currentPage = 1;
+        loadMembers();
+      }
+    });
+
+    let currentIsSuperAdmin = false;
+
+    function bindRoleToggleHandlers() {
+      document.querySelectorAll('.role-toggle-button').forEach(button => {
+        button.addEventListener('click', async () => {
+          const userId = button.dataset.userId;
+          const response = await fetch(`/api/users/${userId}/toggle-role`, { method: 'POST' });
+          if (response.ok) {
+            loadMembers(currentIsSuperAdmin);
+          } else {
+            const data = await response.json().catch(() => ({}));
+            alert(data.message || 'Failed to change role.');
+          }
+        });
+      });
+    }
+
+    loadMembers();
+
+    fetch('/api/session')
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        currentIsSuperAdmin = data.is_super_admin;
+        document.getElementById('login-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('signup-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('members-link').style.display = data.logged_in ? 'inline' : 'none';
+        document.getElementById('add-another-member-btn').style.display = data.logged_in && data.role === 'admin' ? 'inline-block' : 'none';
+        document.getElementById('logout-link').style.display = data.logged_in ? 'inline' : 'none';
+        const memberName = document.getElementById('member-name');
+        memberName.textContent = data.member_name || '';
+        memberName.style.display = data.logged_in && data.member_name ? 'inline' : 'none';
+        loadMembers(currentIsSuperAdmin);
+      })
+      .catch(() => {
+        loadMembers(false);
+      });
+  </script>
+</body>
+</html>

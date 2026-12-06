@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Tara Ridge</title>
+  <link rel="stylesheet" href="base-website.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="base-website.html"><img src="Screenshot 2026-07-23 180854.jpg" alt="Home" style="height: 90px; width: auto; display: block;" /></a>
+      <a href="about.html">About</a>
+      <a id="members-link" href="/members" style="display:none">Members</a>
+      <a id="login-link" href="login.html">Sign In</a>
+      <a id="signup-link" href="/signup">Sign Up</a>
+      <a id="logout-link" href="logout" style="display:none">Sign Out</a>
+      <a href="base-website.html#contact">Contact</a>
+      <span id="member-name" class="member-name" style="display:none"></span>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>About Our Neighborhood</h2>
+      <p>Tara Ridge is a peaceful residential neighborhood located in Chesterfield, Missouri. It offers a comfortable suburban environment with quiet streets, green spaces, and a friendly community atmosphere. Residents have access to a variety of nearby amenities, including parks, restaurants, shopping areas, and schools. With its convenient location and welcoming surroundings, Tara Ridge is a great place for residents to enjoy both a peaceful neighborhood and everything Chesterfield has to offer.</p>
+    </section>
+
+    <section>
+      <h2>What Makes Tara Ridge Special</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Historic Blake Mound</h3>
+          <p>Tara Ridge is located next to Blake Mound, a Native American archaeological site and historic landmark. Its location gives the neighborhood a unique connection to the history and heritage of the Chesterfield area.</p>
+        </div>
+        <div class="card">
+          <h3>Community Pickleball Court</h3>
+          <p>The neighborhood has a pickleball court where residents can play, exercise, and spend time with friends and neighbors. It provides a fun recreational space for the community.</p>
+        </div>
+        <div class="card">
+          <h3>Butterfly Garden</h3>
+          <p>Tara Ridge has a beautiful butterfly garden where residents can enjoy nature and relax. The garden provides a peaceful space with flowers and plants that attract butterflies, along with benches where people can sit, read, or spend time with friends and family.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Tara Ridge Neighborhood</p>
+  </footer>
+  <script>
+    fetch('/api/session')
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        document.getElementById('login-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('signup-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('members-link').style.display = data.logged_in ? 'inline' : 'none';
+        document.getElementById('logout-link').style.display = data.logged_in ? 'inline' : 'none';
+        const memberName = document.getElementById('member-name');
+        memberName.textContent = data.member_name || '';
+        memberName.style.display = data.logged_in && data.member_name ? 'inline' : 'none';
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

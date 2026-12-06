@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Members | Tara Ridge</title>
+  <link rel="stylesheet" href="members.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="base-website.html"><img src="Screenshot 2026-07-23 180854.jpg" alt="Home" style="height: 90px; width: auto; display: block;" /></a>
+      <a href="about.html">About</a>
+      <a id="members-link" href="/members" style="display:none">Members</a>
+      <a id="login-link" href="login.html">Sign In</a>
+      <a id="signup-link" href="/signup">Sign Up</a>
+      <a id="logout-link" href="logout" style="display:none">Sign Out</a>
+      <a href="base-website.html#contact">Contact</a>
+      <span id="member-name" class="member-name" style="display:none"></span>
+    </nav>
+  </header>
+
+  <main>
+    <section>
+      <h2>Community Members</h2>
+      <p>This page can be used to showcase residents, local leaders, clubs, and neighborhood programs.</p>
+      <a id="add-member-btn" href="add-member.html" class="add-member-btn">Add a Member</a>
+      <a href="/members" class="view-members-btn">View Members</a>
+    </section>
+
+    <section>
+      <h2>Featured Groups</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Garden Club</h3>
+          <p>Weekly meetups for community gardening and shared outdoor spaces.</p>
+        </div>
+        <div class="card">
+          <h3>Neighbors Network</h3>
+          <p>A friendly group for local events, support, and neighborhood updates.</p>
+        </div>
+        <div class="card">
+          <h3>Youth Activities</h3>
+          <p>Programs and activities designed for young residents and families.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Tara Ridge Neighborhood</p>
+  </footer>
+  <script>
+    fetch('/api/session')
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        document.getElementById('login-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('signup-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('members-link').style.display = data.logged_in ? 'inline' : 'none';
+        document.getElementById('add-member-btn').style.display = data.logged_in && data.role === 'admin' ? 'inline-block' : 'none';
+        document.getElementById('logout-link').style.display = data.logged_in ? 'inline' : 'none';
+        const memberName = document.getElementById('member-name');
+        memberName.textContent = data.member_name || '';
+        memberName.style.display = data.logged_in && data.member_name ? 'inline' : 'none';
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

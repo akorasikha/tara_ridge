@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Member | Tara Ridge</title>
+  <link rel="stylesheet" href="members.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="base-website.html"><img src="Screenshot 2026-07-23 180854.jpg" alt="Home" style="height: 90px; width: auto; display: block;" /></a>
+      <a href="about.html">About</a>
+      <a id="members-link" href="/members" style="display:none">Members</a>
+      <a id="login-link" href="login.html">Sign In</a>
+      <a id="signup-link" href="/signup">Sign Up</a>
+      <a id="logout-link" href="logout" style="display:none">Sign Out</a>
+      <a href="base-website.html#contact">Contact</a>
+      <span id="member-name" class="member-name" style="display:none"></span>
+    </nav>
+    <h1>Add a New Member</h1>
+    <p>Submit details for a new community member or group.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Member Information</h2>
+      <p>Use this form to add a new resident, organizer, or local group to the neighborhood page.</p>
+
+      <form id="member-form" class="member-form" action="/submit-member" method="post">
+        <div id="error-message" class="error-message" hidden></div>
+        <label for="name">Full Name</label>
+        <input type="text" id="name" name="name" placeholder="Enter your full name" required />
+
+        <label for="house-number">House Number</label>
+        <input type="text" id="house-number" name="house-number" placeholder="Enter house number" required pattern="^\d{1,3}$" inputmode="numeric" title="House number must be up to 3 digits and only numerical" />
+
+        <label for="street-name">Street Name</label>
+        <select id="street-name" name="street-name" required>
+          <option value="">Select street</option>
+          <option value="Tara Ridge Dr">Tara Ridge Dr</option>
+          <option value="Tara Ridge Ct">Tara Ridge Ct</option>
+        </select>
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+
+        <label for="phone">Phone Number</label>
+        <input type="tel" id="phone" name="phone" placeholder="555-123-4567" required pattern="^\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}$" title="Enter a valid 10-digit phone number like 555-123-4567" />
+
+        <button type="submit">Submit</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Tara Ridge Neighborhood</p>
+  </footer>
+  <script>
+    function getQueryParam(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    function showError(message) {
+      const errorEl = document.getElementById('error-message');
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    }
+
+    const errorMessage = getQueryParam('error');
+    if (errorMessage) {
+      showError(decodeURIComponent(errorMessage));
+    }
+
+    function setFieldValue(fieldId, paramName) {
+      const value = getQueryParam(paramName);
+      if (value !== null) {
+        const field = document.getElementById(fieldId);
+        field.value = decodeURIComponent(value);
+      }
+    }
+
+    setFieldValue('name', 'name');
+    setFieldValue('house-number', 'house-number');
+    setFieldValue('street-name', 'street-name');
+    setFieldValue('email', 'email');
+    setFieldValue('phone', 'phone');
+
+    document.getElementById('member-form').addEventListener('submit', function(event) {
+      const form = event.target;
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        form.reportValidity();
+      }
+    });
+
+    fetch('/api/session')
+      .then(response => response.ok ? response.json() : Promise.reject())
+      .then(data => {
+        document.getElementById('login-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('signup-link').style.display = data.logged_in ? 'none' : 'inline';
+        document.getElementById('logout-link').style.display = data.logged_in ? 'inline' : 'none';
+        const memberName = document.getElementById('member-name');
+        memberName.textContent = data.member_name || '';
+        memberName.style.display = data.logged_in && data.member_name ? 'inline' : 'none';
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
